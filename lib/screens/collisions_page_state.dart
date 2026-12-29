@@ -131,60 +131,19 @@ class _CollisionsPageState extends State<CollisionsPage> {
               ),
             ),
           ),
-          _buildChargeSelector(colors),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChargeSelector(AppColors colors) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: colors.accentSoft,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          _buildChargeOption(colors, ChargeFilter.all, 'All'),
-          _buildChargeOption(colors, ChargeFilter.opposite, 'Opposite'),
-          _buildChargeOption(colors, ChargeFilter.same, 'Same'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChargeOption(AppColors colors, ChargeFilter value, String text) {
-    final selected = value == _charge;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        child: Material(
-          color: selected ? colors.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.badge),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.badge),
-            onTap: () {
+          SegmentedSelector<ChargeFilter>(
+            options: const {
+              ChargeFilter.all: 'All',
+              ChargeFilter.opposite: 'Opposite',
+              ChargeFilter.same: 'Same',
+            },
+            selected: _charge,
+            onChanged: (value) {
               _charge = value;
               _applyFilters();
             },
-            child: SizedBox(
-              height: 36,
-              child: Center(
-                child: Text(
-                  text,
-                  style: selected
-                      ? AppText.smallBold
-                      : AppText.small.copyWith(
-                          color: colors.textMuted,
-                          fontWeight: FontWeight.w500,
-                        ),
-                ),
-              ),
-            ),
           ),
-        ),
+        ],
       ),
     );
   }

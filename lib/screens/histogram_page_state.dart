@@ -50,7 +50,7 @@ class _HistogramPageState extends State<HistogramPage> {
         _buildAddButton(),
         const SizedBox(height: 7),
         Text(
-          'Collisions added. Each tap doubles the amount.',
+          'Each tap doubles the number of collisions.',
           style: AppText.small.copyWith(color: colors.textMuted),
         ),
       ],
@@ -89,8 +89,8 @@ class _HistogramPageState extends State<HistogramPage> {
                           _buildAddButton(),
                           const SizedBox(height: 7),
                           Text(
-                            'Each tap doubles it · '
-                            'CMS 2010, record 700',
+                            'Each tap doubles the number of collisions. '
+                            'CMS 2010, record 700.',
                             style: AppText.small.copyWith(
                               color: colors.textMuted,
                             ),

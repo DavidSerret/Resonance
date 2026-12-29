@@ -9,7 +9,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const _fileName = 'resonance.db';
-  static const _version = 1;
+  static const _version = 2;
 
   Future<Database>? _database;
 
@@ -23,6 +23,7 @@ class DatabaseHelper {
       version: _version,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _createTables,
+      onUpgrade: _upgradeTables,
     );
   }
 
@@ -49,6 +50,22 @@ class DatabaseHelper {
         tag TEXT NOT NULL,
         created_at TEXT NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users (id)
+      )
+    ''');
+    await _createSettingsTable(db);
+  }
+
+  // Runs when the phone has an older version of the file. Accounts and notes
+  // are kept, only the new table is added.
+  Future<void> _upgradeTables(Database db, int oldVersion, int version) async {
+    if (oldVersion < 2) await _createSettingsTable(db);
+  }
+
+  Future<void> _createSettingsTable(Database db) {
+    return db.execute('''
+      CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
       )
     ''');
   }

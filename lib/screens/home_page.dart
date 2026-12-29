@@ -124,7 +124,7 @@ class HomePage extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              particle.name,
+              particle.fullName ?? particle.name,
               style: AppText.itemTitle.copyWith(fontSize: 17),
             ),
           ),

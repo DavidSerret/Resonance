@@ -6,13 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resonance/data/collision_loader.dart';
 import 'package:resonance/data/database_helper.dart';
 import 'package:resonance/data/notebook_store.dart';
+import 'package:resonance/data/theme_store.dart';
 import 'package:resonance/data/user_store.dart';
+import 'package:resonance/main.dart';
 import 'package:resonance/models/app_user.dart';
 import 'package:resonance/models/collision.dart';
 import 'package:resonance/models/mass_histogram.dart';
 import 'package:resonance/screens/histogram_page.dart';
+import 'package:resonance/screens/login_page.dart';
+import 'package:resonance/screens/profile_page.dart';
 import 'package:resonance/screens/registration_page.dart';
 import 'package:resonance/widgets/app_buttons.dart';
+import 'package:resonance/widgets/segmented_selector.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -161,6 +166,55 @@ void main() {
     await userStore.login('maya@test.com', 'MuonTrail27!');
     await notebookStore.load();
     expect(notebookStore.entries.single.note, 'mine');
+  });
+
+  test('the theme is still there after reopening', () async {
+    await themeStore.load();
+    expect(themeStore.mode, ThemeMode.system);
+    await themeStore.setMode(ThemeMode.dark);
+    await themeStore.setMode(ThemeMode.light);
+    await DatabaseHelper.instance.close();
+    await themeStore.load();
+    expect(themeStore.mode, ThemeMode.light);
+  });
+
+  test('updating an old database keeps the accounts', () async {
+    // Same file as the first version of the app, without settings.
+    final db = await DatabaseHelper.instance.database;
+    await userStore.register(maya, 'MuonTrail27!');
+    await db.execute('DROP TABLE settings');
+    await db.setVersion(1);
+    await DatabaseHelper.instance.close();
+
+    await themeStore.load();
+    expect(themeStore.mode, ThemeMode.system);
+    expect(await userStore.login('maya@test.com', 'MuonTrail27!'), isTrue);
+  });
+
+  testWidgets('changing the theme updates the app at once', (tester) async {
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(LoginPage))).brightness;
+
+    await tester.pumpWidget(const MyApp());
+    await tester.runAsync(() => themeStore.setMode(ThemeMode.dark));
+    await tester.pump(); // one frame
+    expect(brightness(), Brightness.dark);
+    await tester.runAsync(() => themeStore.setMode(ThemeMode.light));
+    await tester.pump();
+    expect(brightness(), Brightness.light);
+  });
+
+  testWidgets('the selector shows the chosen theme', (tester) async {
+    usePhoneSize(tester);
+    userStore.currentUser = maya;
+    await tester.runAsync(themeStore.load); // System, on a light phone
+    await tester.pumpWidget(const MaterialApp(home: ProfilePage()));
+    await tester.runAsync(() => themeStore.setMode(ThemeMode.light));
+    await tester.pump();
+    final selector = tester.widget<SegmentedSelector<ThemeMode>>(
+      find.byType(SegmentedSelector<ThemeMode>),
+    );
+    expect(selector.selected, ThemeMode.light);
   });
 
   testWidgets('each tap doubles the collisions', (tester) async {

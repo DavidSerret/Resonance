@@ -2,7 +2,8 @@ import 'collision.dart';
 
 /// A particle that shows up as a peak in the dimuon mass.
 class Resonance {
-  final String name;
+  final String name; // short, used in the histogram and the tags
+  final String? fullName; // used in Home when the short one is not clear
   final double mass; // GeV
   final String description;
   final double peakStart; // mass region highlighted in the histogram
@@ -10,6 +11,7 @@ class Resonance {
 
   const Resonance({
     required this.name,
+    this.fullName,
     required this.mass,
     required this.description,
     required this.peakStart,
@@ -29,6 +31,7 @@ const List<Resonance> resonances = [
   ),
   Resonance(
     name: 'Υ',
+    fullName: 'Υ (Upsilon)',
     mass: 9.46,
     description: 'Bottom pair',
     peakStart: 8.5,

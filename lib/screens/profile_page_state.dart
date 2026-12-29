@@ -48,6 +48,8 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _buildThemeCard(),
           const SizedBox(height: 20),
           PrimaryButton(text: 'Edit Profile', onPressed: () => _edit(user)),
           const SizedBox(height: 15),
@@ -55,6 +57,33 @@ class _ProfilePageState extends State<ProfilePage> {
             text: 'Logout',
             textColor: colors.positive,
             onPressed: _logout,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildThemeCard() {
+    return AppCard(
+      radius: 17,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Theme', style: AppText.cardTitle),
+          const SizedBox(height: 12),
+          // Listens to the store because going from System to Light may not
+          // change any colour, and then the page is not built again.
+          ListenableBuilder(
+            listenable: themeStore,
+            builder: (context, _) => SegmentedSelector<ThemeMode>(
+              options: const {
+                ThemeMode.system: 'System',
+                ThemeMode.light: 'Light',
+                ThemeMode.dark: 'Dark',
+              },
+              selected: themeStore.mode,
+              onChanged: themeStore.setMode,
+            ),
           ),
         ],
       ),

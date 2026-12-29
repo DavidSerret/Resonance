@@ -5,6 +5,7 @@ import '../models/collision.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/segmented_selector.dart';
 import 'collision_detail_page.dart';
 
 part 'collisions_page_state.dart';
