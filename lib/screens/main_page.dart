@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../data/collision_loader.dart';
+import '../data/notebook_store.dart';
 import '../models/collision.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_icons.dart';

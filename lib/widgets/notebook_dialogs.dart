@@ -49,8 +49,8 @@ Future<bool> showEditDialog(BuildContext context, NotebookEntry entry) async {
 }
 
 // Asks before deleting an entry.
-Future<void> showDeleteDialog(BuildContext context, NotebookEntry entry) {
-  return showDialog<void>(
+Future<void> showDeleteDialog(BuildContext context, NotebookEntry entry) async {
+  final confirmed = await showDialog<bool>(
     context: context,
     barrierColor: AppColors.scrim,
     builder: (context) {
@@ -68,20 +68,19 @@ Future<void> showDeleteDialog(BuildContext context, NotebookEntry entry) {
             text: 'Delete collision',
             textColor: colors.positive,
             color: colors.positiveSoft,
-            onPressed: () async {
-              await notebookStore.delete(entry.id);
-              if (context.mounted) Navigator.pop(context);
-            },
+            onPressed: () => Navigator.pop(context, true),
           ),
           const SizedBox(height: 14),
           SecondaryButton(
             text: 'Cancel',
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(context, false),
           ),
         ],
       );
     },
   );
+  // null means that the dialog was closed by tapping outside.
+  if (confirmed ?? false) await notebookStore.delete(entry.id);
 }
 
 class _EntryDialog extends StatefulWidget {
@@ -108,6 +107,7 @@ class _EntryDialog extends StatefulWidget {
 }
 
 class _EntryDialogState extends State<_EntryDialog> {
+  bool _busy = false; // a second tap would save the collision twice
   late final _noteController = TextEditingController(text: widget.initialNote);
   late final _tagController = TextEditingController(text: widget.initialTag);
 
@@ -119,10 +119,11 @@ class _EntryDialogState extends State<_EntryDialog> {
   }
 
   Future<void> _save() async {
-    await widget.onSave(
-      _noteController.text.trim(),
-      _tagController.text.trim(),
-    );
+    if (_busy) return;
+    _busy = true;
+    await widget
+        .onSave(_noteController.text.trim(), _tagController.text.trim())
+        .whenComplete(() => _busy = false);
     if (mounted) Navigator.pop(context, true);
   }
 

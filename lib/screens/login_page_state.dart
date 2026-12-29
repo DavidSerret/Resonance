@@ -4,6 +4,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _busy = false; // ignores a second tap while the database works
 
   @override
   void dispose() {
@@ -13,12 +14,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_busy || !_formKey.currentState!.validate()) return;
 
-    final ok = await userStore.login(
-      _emailController.text,
-      _passwordController.text,
-    );
+    _busy = true;
+    final ok = await userStore
+        .login(_emailController.text, _passwordController.text)
+        .whenComplete(() => _busy = false);
     if (!mounted) return;
 
     if (ok) {

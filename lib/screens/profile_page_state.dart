@@ -117,6 +117,7 @@ class _EditProfileDialog extends StatefulWidget {
 
 class _EditProfileDialogState extends State<_EditProfileDialog> {
   final _formKey = GlobalKey<FormState>();
+  bool _busy = false; // ignores a second tap while saving
   late final _nameController = TextEditingController(text: widget.user.name);
   late final _universityController = TextEditingController(
     text: widget.user.university,
@@ -130,11 +131,14 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    await userStore.updateProfile(
-      name: _nameController.text.trim(),
-      university: _universityController.text.trim(),
-    );
+    if (_busy || !_formKey.currentState!.validate()) return;
+    _busy = true;
+    await userStore
+        .updateProfile(
+          name: _nameController.text.trim(),
+          university: _universityController.text.trim(),
+        )
+        .whenComplete(() => _busy = false);
     if (mounted) Navigator.pop(context);
   }
 

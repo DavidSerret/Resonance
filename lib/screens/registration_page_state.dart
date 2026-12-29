@@ -6,6 +6,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _universityController = TextEditingController();
+  bool _busy = false; // ignores a second tap while the database works
 
   @override
   void dispose() {
@@ -17,14 +18,17 @@ class _RegistrationPageState extends State<RegistrationPage> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_busy || !_formKey.currentState!.validate()) return;
 
     final user = AppUser(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       university: _universityController.text.trim(),
     );
-    final ok = await userStore.register(user, _passwordController.text);
+    _busy = true;
+    final ok = await userStore
+        .register(user, _passwordController.text)
+        .whenComplete(() => _busy = false);
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(

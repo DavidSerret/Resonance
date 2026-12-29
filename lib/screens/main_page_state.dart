@@ -10,7 +10,13 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     super.initState();
-    _collisions = loadCollisions();
+    _collisions = _loadData();
+  }
+
+  // Notes of the user that has just logged in, and then the collisions.
+  Future<List<Collision>> _loadData() async {
+    await notebookStore.load();
+    return loadCollisions();
   }
 
   void _openTab(int tab) => setState(() => _tab = tab);

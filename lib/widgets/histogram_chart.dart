@@ -13,8 +13,8 @@ class HistogramPainter extends CustomPainter {
 
   HistogramPainter({required this.histogram, required this.colors});
 
-  // The axis goes from 1 to about 4000: log10(4000) = 3.6.
-  static const _maxLog = 3.6;
+  // The axis goes from 1 to 10,000: log10(10,000) = 4.
+  static const _maxLog = 4;
 
   // Where each particle name goes, measured from the top of its peak.
   static const _labelOffsets = [
@@ -50,6 +50,7 @@ class HistogramPainter extends CustomPainter {
       (10, '10'),
       (100, '100'),
       (1000, '1k'),
+      (10000, '10k'),
     ]) {
       final y = yOf(value);
       _text(canvas, label, Offset(0, y - 6), muted);

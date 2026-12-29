@@ -1,7 +1,7 @@
 part of 'histogram_page.dart';
 
 class _HistogramPageState extends State<HistogramPage> {
-  static const _collisionsPerTap = 250;
+  static const _firstCount = 500;
 
   int _count = 0; // collisions added so far
   late MassHistogram _histogram;
@@ -9,11 +9,14 @@ class _HistogramPageState extends State<HistogramPage> {
   @override
   void initState() {
     super.initState();
-    _addCollisions();
+    _showCollisions(_firstCount);
   }
 
-  void _addCollisions() {
-    _count = min(_count + _collisionsPerTap, widget.collisions.length);
+  // Each tap doubles the amount: 500, 1000, 2000... up to the total.
+  void _addCollisions() => setState(() => _showCollisions(_count * 2));
+
+  void _showCollisions(int count) {
+    _count = min(count, widget.collisions.length);
     _histogram = MassHistogram.fromCollisions(widget.collisions.take(_count));
   }
 
@@ -36,7 +39,7 @@ class _HistogramPageState extends State<HistogramPage> {
           children: [
             Expanded(
               child: Text(
-                '${formatCount(_count)} collisions',
+                '${formatCount(_count)} / ${formatCount(widget.collisions.length)}',
                 style: AppText.itemTitle,
               ),
             ),
@@ -47,7 +50,7 @@ class _HistogramPageState extends State<HistogramPage> {
         _buildAddButton(),
         const SizedBox(height: 7),
         Text(
-          'Adds $_collisionsPerTap collisions at a time.',
+          'Collisions added. Each tap doubles the amount.',
           style: AppText.small.copyWith(color: colors.textMuted),
         ),
       ],
@@ -86,7 +89,7 @@ class _HistogramPageState extends State<HistogramPage> {
                           _buildAddButton(),
                           const SizedBox(height: 7),
                           Text(
-                            'Adds $_collisionsPerTap per tap · '
+                            'Each tap doubles it · '
                             'CMS 2010, record 700',
                             style: AppText.small.copyWith(
                               color: colors.textMuted,
@@ -125,7 +128,7 @@ class _HistogramPageState extends State<HistogramPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(formatCount(_count), style: AppText.displaySmall),
-          const Eyebrow('Collisions added'),
+          Eyebrow('of ${formatCount(widget.collisions.length)} collisions'),
         ],
       ),
     );
@@ -180,7 +183,7 @@ class _HistogramPageState extends State<HistogramPage> {
     final allAdded = _count == widget.collisions.length;
     return PrimaryButton(
       text: allAdded ? 'All collisions added' : '+  Add collisions',
-      onPressed: allAdded ? null : () => setState(_addCollisions),
+      onPressed: allAdded ? null : _addCollisions,
     );
   }
 }
