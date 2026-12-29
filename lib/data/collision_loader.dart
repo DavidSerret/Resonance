@@ -5,9 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../models/collision.dart';
 
 // Add more CSV files here to load them too.
-const List<String> dataFiles = [
-  'assets/data/MuRun2010B_0.csv',
-];
+const List<String> dataFiles = ['assets/data/MuRun2010B_0.csv'];
 
 Future<List<Collision>> loadCollisions() async {
   final collisions = <Collision>[];
