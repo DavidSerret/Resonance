@@ -1,0 +1,6 @@
+uproot==5.7.9
+awkward==2.16.0
+numpy==2.6.0
+matplotlib==3.11.2
+pytest==9.2.0
+psutil==7.2.2

@@ -3,62 +3,140 @@ part of 'histogram_page.dart';
 class _HistogramPageState extends State<HistogramPage> {
   static const _firstCount = 500;
 
-  int _count = 0; // collisions added so far
+  late int _count = min(_firstCount, widget.collisions.length); // added so far
+  List<Collision> _selected = []; // the ones added that pass the cuts
   late MassHistogram _histogram;
-
-  @override
-  void initState() {
-    super.initState();
-    _showCollisions(_firstCount);
-  }
+  // Histograms of 2012, loaded the first time that they are chosen.
+  late final Future<DimuonHistograms> _dimuon = loadDimuonHistograms();
 
   // Each tap doubles the amount: 500, 1000, 2000... up to the total.
-  void _addCollisions() => setState(() => _showCollisions(_count * 2));
-
-  void _showCollisions(int count) {
-    _count = min(count, widget.collisions.length);
-    _histogram = MassHistogram.fromCollisions(widget.collisions.take(_count));
+  void _addCollisions() {
+    setState(() => _count = min(_count * 2, widget.collisions.length));
   }
 
   @override
   Widget build(BuildContext context) {
-    return isPhoneLandscape(context) ? _buildLandscape() : _buildPortrait();
+    // Builds again every time the dataset or the selection changes.
+    return ListenableBuilder(
+      listenable: selectionStore,
+      builder: (context, _) {
+        if (selectionStore.dataset == Dataset.run2012) return _build2012();
+        _selected = selectionStore.selection.apply(
+          widget.collisions.take(_count),
+        );
+        _histogram = MassHistogram.fromCollisions(_selected);
+        return isPhoneLandscape(context)
+            ? _buildLandscape(_buildChartCard(), _build2010Side())
+            : _buildPortrait(_buildChartCard(), _build2010Controls());
+      },
+    );
   }
 
-  Widget _buildPortrait() {
-    final colors = AppColors.of(context);
+  Widget _build2012() {
+    return FutureBuilder<DimuonHistograms>(
+      future: _dimuon,
+      builder: (context, snapshot) {
+        final histograms = snapshot.data;
+        final landscape = isPhoneLandscape(context);
+        final chart = histograms == null
+            ? Center(
+                child: snapshot.hasError
+                    ? Text('Error: ${snapshot.error}')
+                    : const CircularProgressIndicator(),
+              )
+            : _buildSpectrumCard(histograms);
+        final controls = [
+          if (histograms != null) ..._build2012Controls(histograms),
+        ];
+        return landscape
+            ? _buildLandscape(chart, controls)
+            : _buildPortrait(chart, controls);
+      },
+    );
+  }
+
+  Widget _buildPortrait(Widget chart, List<Widget> controls) {
     return PageBody(
       children: [
         BrandHeader(onProfile: widget.onProfile),
-        const SizedBox(height: 18),
-        _buildTitle(),
         const SizedBox(height: 14),
-        SizedBox(height: 385, child: _buildChartCard()),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${formatCount(_count)} / ${formatCount(widget.collisions.length)}',
-                style: AppText.itemTitle,
-              ),
-            ),
-            const Eyebrow('CMS 2010 · Record 700'),
-          ],
-        ),
+        _buildTitle(),
         const SizedBox(height: 12),
-        _buildAddButton(),
-        const SizedBox(height: 7),
-        Text(
-          'Each tap doubles the number of collisions.',
-          style: AppText.small.copyWith(color: colors.textMuted),
-        ),
+        const DatasetSelector(),
+        const SizedBox(height: 12),
+        SizedBox(height: 385, child: chart),
+        const SizedBox(height: 16),
+        ...controls,
       ],
     );
   }
 
-  Widget _buildLandscape() {
+  List<Widget> _build2010Controls() {
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${formatCount(_count)} / ${formatCount(widget.collisions.length)}',
+              style: AppText.itemTitle,
+            ),
+          ),
+          const Eyebrow('CMS 2010 · Record 700'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _buildAddButton(),
+      const SizedBox(height: 7),
+      Text(
+        'Each tap doubles the number of collisions.',
+        style: AppText.small.copyWith(color: AppColors.of(context).textMuted),
+      ),
+      const SizedBox(height: 12),
+      _buildMeasureButton(),
+      const SizedBox(height: 12),
+      _buildSelectionCard(),
+    ];
+  }
+
+  List<Widget> _build2012Controls(DimuonHistograms histograms) {
+    final region = selectionStore.selection.region;
+    final selected = histograms.selected[region]!;
+    return [
+      const Eyebrow('CMS 2012 · Record 12341'),
+      const SizedBox(height: 7),
+      Text(
+        '${formatCount(selected)} pairs of muons with opposite charge. The '
+        'bump near 30 GeV is not a particle: it comes from the trigger, which '
+        'chose the collisions to save.',
+        style: AppText.small.copyWith(color: AppColors.of(context).textMuted),
+      ),
+      const SizedBox(height: 12),
+      _buildMeasureButton(),
+      const SizedBox(height: 12),
+      SelectionCard(passed: selected, total: histograms.eventsRead),
+    ];
+  }
+
+  // The same as in portrait, with the number of collisions in a box.
+  List<Widget> _build2010Side() {
     final colors = AppColors.of(context);
+    return [
+      _buildCounterBox(colors),
+      const SizedBox(height: 10),
+      _buildAddButton(),
+      const SizedBox(height: 7),
+      Text(
+        'Each tap doubles the number of collisions. CMS 2010, record 700.',
+        style: AppText.small.copyWith(color: colors.textMuted),
+      ),
+      const SizedBox(height: 10),
+      _buildMeasureButton(),
+      const SizedBox(height: 10),
+      _buildSelectionCard(),
+    ];
+  }
+
+  Widget _buildLandscape(Widget chart, List<Widget> controls) {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
@@ -67,14 +145,14 @@ class _HistogramPageState extends State<HistogramPage> {
             const Row(
               children: [
                 Expanded(child: BrandHeader()),
-                Eyebrow('Mass spectrum'),
+                SizedBox(width: 380, child: DatasetSelector()),
               ],
             ),
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(flex: 68, child: _buildChartCard()),
+                  Expanded(flex: 68, child: chart),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 32,
@@ -84,17 +162,7 @@ class _HistogramPageState extends State<HistogramPage> {
                         children: [
                           _buildTitle(compact: true),
                           const SizedBox(height: 10),
-                          _buildCounterBox(colors),
-                          const SizedBox(height: 10),
-                          _buildAddButton(),
-                          const SizedBox(height: 7),
-                          Text(
-                            'Each tap doubles the number of collisions. '
-                            'CMS 2010, record 700.',
-                            style: AppText.small.copyWith(
-                              color: colors.textMuted,
-                            ),
-                          ),
+                          ...controls,
                         ],
                       ),
                     ),
@@ -112,7 +180,9 @@ class _HistogramPageState extends State<HistogramPage> {
     return PageTitle(
       eyebrow: 'Particle discovery',
       title: 'Mass histogram',
-      subtitle: 'Watch peaks emerge as more collisions are added.',
+      subtitle: selectionStore.dataset == Dataset.run2010
+          ? 'Watch peaks emerge as more collisions are added.'
+          : 'Every peak is a particle that decays into two muons.',
       compact: compact,
     );
   }
@@ -135,6 +205,32 @@ class _HistogramPageState extends State<HistogramPage> {
   }
 
   Widget _buildChartCard() {
+    return _buildCard(
+      badge: 'LOG SCALE',
+      painter: HistogramPainter(
+        histogram: _histogram,
+        colors: AppColors.of(context),
+      ),
+      legend: 'Peak regions · Opposite charge · 0.5 GeV bins',
+    );
+  }
+
+  Widget _buildSpectrumCard(DimuonHistograms histograms) {
+    return _buildCard(
+      badge: 'LOG-LOG SCALE',
+      painter: SpectrumPainter(
+        spectrum: histograms.spectrum[selectionStore.selection.region]!,
+        colors: AppColors.of(context),
+      ),
+      legend: 'Opposite charge · 1,000 bins, wider at high mass',
+    );
+  }
+
+  Widget _buildCard({
+    required String badge,
+    required CustomPainter painter,
+    required String legend,
+  }) {
     final colors = AppColors.of(context);
     return AppCard(
       radius: AppRadius.largeCard,
@@ -144,13 +240,13 @@ class _HistogramPageState extends State<HistogramPage> {
           Row(
             children: [
               Expanded(child: Text('Dimuon mass', style: AppText.cardTitle)),
-              const AppBadge('LOG SCALE'),
+              AppBadge(badge),
             ],
           ),
           const SizedBox(height: 12),
           Expanded(
             child: CustomPaint(
-              painter: HistogramPainter(histogram: _histogram, colors: colors),
+              painter: painter,
               child: const SizedBox.expand(),
             ),
           ),
@@ -168,7 +264,7 @@ class _HistogramPageState extends State<HistogramPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Peak regions · Opposite charge · 0.5 GeV bins',
+                  legend,
                   style: AppText.caption.copyWith(color: colors.textMuted),
                 ),
               ),
@@ -184,6 +280,23 @@ class _HistogramPageState extends State<HistogramPage> {
     return PrimaryButton(
       text: allAdded ? 'All collisions added' : '+  Add collisions',
       onPressed: allAdded ? null : _addCollisions,
+    );
+  }
+
+  Widget _buildSelectionCard() {
+    return SelectionCard(passed: _selected.length, total: _count);
+  }
+
+  // It uses every collision that passes the cuts, not only the ones added.
+  Widget _buildMeasureButton() {
+    return SecondaryButton(
+      text: 'Measure the peaks',
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => MeasurementPage(collisions: widget.collisions),
+        ),
+      ),
     );
   }
 }

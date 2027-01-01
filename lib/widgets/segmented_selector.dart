@@ -7,7 +7,7 @@ import '../theme/app_theme.dart';
 class SegmentedSelector<T> extends StatelessWidget {
   final Map<T, String> options; // value and text of each option
   final T selected;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T>? onChanged; // null disables it
 
   const SegmentedSelector({
     super.key,
@@ -19,7 +19,7 @@ class SegmentedSelector<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    return Container(
+    final row = Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: colors.accentSoft,
@@ -32,6 +32,7 @@ class SegmentedSelector<T> extends StatelessWidget {
         ],
       ),
     );
+    return onChanged == null ? Opacity(opacity: 0.45, child: row) : row;
   }
 
   Widget _buildOption(AppColors colors, T value, String text) {
@@ -39,15 +40,20 @@ class SegmentedSelector<T> extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
+      enabled: onChanged != null,
       child: Material(
         color: isSelected ? colors.surface : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.badge),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.badge),
-          onTap: () => onChanged(value),
-          child: SizedBox(
+          onTap: onChanged == null ? null : () => onChanged!(value),
+          child: Container(
             height: 36,
-            child: Center(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            // Long options shrink to stay in one line.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                 text,
                 style: isSelected

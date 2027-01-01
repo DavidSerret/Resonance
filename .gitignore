@@ -55,3 +55,9 @@ CLAUDE.md
 # Report files, never uploaded
 *.docx
 *.pdf
+
+# Python pipeline: the 2 GB dataset is downloaded, never uploaded
+pipeline/data/
+.venv/
+__pycache__/
+.pytest_cache/

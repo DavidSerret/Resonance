@@ -1,5 +1,7 @@
 import 'dart:math';
 
+const double muonMass = 0.10566; // GeV
+
 /// One muon measured by the CMS detector.
 class Muon {
   final String type; // G = global, T = tracker
@@ -38,6 +40,8 @@ class Muon {
       charge: int.parse(cols[start + 8]),
     );
   }
+
+  bool get isGlobal => type == 'G';
 }
 
 /// A collision event with two muons.
@@ -46,15 +50,16 @@ class Collision {
   final int event;
   final Muon muon1;
   final Muon muon2;
-  final double mass; // invariant mass from the file, in GeV
+  final double mass; // invariant mass in GeV, calculated by the app
+  final double fileMass; // the one in the file, only used to check ours
 
-  const Collision({
+  Collision({
     required this.run,
     required this.event,
     required this.muon1,
     required this.muon2,
-    required this.mass,
-  });
+    required this.fileMass,
+  }) : mass = invariantMass(muon1, muon2);
 
   // Columns: 0 run, 1 event, 2-10 muon 1, 11-19 muon 2, 20 mass.
   factory Collision.fromCsvLine(String line) {
@@ -64,20 +69,31 @@ class Collision {
       event: int.parse(cols[1]),
       muon1: Muon.fromColumns(cols, 2),
       muon2: Muon.fromColumns(cols, 11),
-      mass: double.parse(cols[20]),
+      fileMass: double.parse(cols[20]),
     );
   }
 
   bool get isOppositeCharge => muon1.charge != muon2.charge;
-
-  // M^2 = E^2 - px^2 - py^2 - pz^2, using the sum of both muons.
-  double get calculatedMass {
-    final e = muon1.energy + muon2.energy;
-    final px = muon1.px + muon2.px;
-    final py = muon1.py + muon2.py;
-    final pz = muon1.pz + muon2.pz;
-    final m2 = e * e - px * px - py * py - pz * pz;
-    // Rounded input could give a tiny negative value, and sqrt would be NaN.
-    return sqrt(max(0.0, m2));
-  }
 }
+
+/// M^2 = E^2 - p^2, with the sum of both muons.
+///
+/// It starts from pt, eta and phi because the energies in the file only have
+/// six digits, and for fast muons E^2 - p^2 would lose most of them.
+double invariantMass(Muon a, Muon b) {
+  var e = 0.0, px = 0.0, py = 0.0, pz = 0.0;
+  for (final muon in [a, b]) {
+    final x = muon.pt * cos(muon.phi);
+    final y = muon.pt * sin(muon.phi);
+    final z = muon.pt * _sinh(muon.eta);
+    e += sqrt(x * x + y * y + z * z + muonMass * muonMass);
+    px += x;
+    py += y;
+    pz += z;
+  }
+  // Rounding could give a tiny negative value, and sqrt would be NaN.
+  return sqrt(max(0.0, e * e - px * px - py * py - pz * pz));
+}
+
+// dart:math does not have the hyperbolic sine.
+double _sinh(double x) => (exp(x) - exp(-x)) / 2;

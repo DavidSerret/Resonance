@@ -18,6 +18,9 @@ class _ProfilePageState extends State<ProfilePage> {
       (route) => false,
     );
     userStore.logout();
+    // The next user starts from the beginning.
+    selectionStore.select(const EventSelection());
+    selectionStore.selectDataset(Dataset.run2010);
   }
 
   @override

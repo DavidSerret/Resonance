@@ -61,7 +61,7 @@ void main() {
 
   test('calculated mass matches the first 20 masses in the file', () {
     for (final c in collisions.take(20)) {
-      expect(c.calculatedMass, closeTo(c.mass, 0.01));
+      expect(c.mass, closeTo(c.fileMass, 0.01));
     }
   });
 
