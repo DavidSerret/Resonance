@@ -17,6 +17,7 @@ import 'package:resonance/models/event_selection.dart';
 import 'package:resonance/models/mass_histogram.dart';
 import 'package:resonance/screens/histogram_page.dart';
 import 'package:resonance/widgets/app_buttons.dart';
+import 'package:resonance/widgets/segmented_selector.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -211,6 +212,15 @@ void main() {
     expect(
       find.text('7,880,218 of 61,540,413 collisions pass'),
       findsOneWidget,
+    );
+
+    // The selector of this page also moves to the chosen dataset.
+    final selector = find.byType(SegmentedSelector<Dataset>).last;
+    await tester.tap(find.text('2010 · 50,000 collisions').last);
+    await tester.pump();
+    expect(
+      tester.widget<SegmentedSelector<Dataset>>(selector).selected,
+      Dataset.run2010,
     );
   });
 

@@ -68,6 +68,7 @@ class _SelectionDialogState extends State<_SelectionDialog> {
             ),
           ],
         ),
+        const SizedBox(height: 8),
         SliderTheme(
           data: SliderThemeData(
             trackHeight: 4,
@@ -76,6 +77,8 @@ class _SelectionDialogState extends State<_SelectionDialog> {
             thumbColor: colors.accent,
             activeTickMarkColor: Colors.transparent,
             inactiveTickMarkColor: Colors.transparent,
+            disabledActiveTickMarkColor: Colors.transparent,
+            disabledInactiveTickMarkColor: Colors.transparent,
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
           ),
           child: Slider(

@@ -292,7 +292,10 @@ class _MeasurementPageState extends State<MeasurementPage> {
           ),
           _buildValue(
             'Resolution',
-            '${formatMeasured(fit.sigma.value, fit.sigma.error)} GeV',
+            // The Z is much wider than the other two, so it stays in GeV.
+            model.pdgMass > 50
+                ? '${formatMeasured(fit.sigma.value, fit.sigma.error)} GeV'
+                : '${formatMeasured(fit.sigma.value * 1000, fit.sigma.error * 1000, digits: 1)} MeV',
           ),
           if (alpha != null)
             _buildValue(

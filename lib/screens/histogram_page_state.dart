@@ -64,7 +64,7 @@ class _HistogramPageState extends State<HistogramPage> {
         const SizedBox(height: 12),
         const DatasetSelector(),
         const SizedBox(height: 12),
-        SizedBox(height: 385, child: chart),
+        SizedBox(height: 370, child: chart),
         const SizedBox(height: 16),
         ...controls,
       ],
@@ -148,6 +148,7 @@ class _HistogramPageState extends State<HistogramPage> {
                 SizedBox(width: 380, child: DatasetSelector()),
               ],
             ),
+            const SizedBox(height: 8),
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

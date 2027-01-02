@@ -48,10 +48,12 @@ void main() {
       await openPage(tester, size);
       expect(find.byType(MeasurementPage), findsOneWidget);
       for (final text in [
+        '31.6 ± 0.7 MeV', // resolution of the J/psi
         '1.413 ± 0.087', // tail of the J/psi
         'J/ψ events',
         '1.25 (fixed)', // tail of the upsilon
         'Υ(3S) events',
+        '1.64 ± 0.34 GeV', // resolution of the Z
         'Z events',
       ]) {
         await tester.scrollUntilVisible(
@@ -66,6 +68,7 @@ void main() {
   test('a value and its error use the same decimals', () {
     expect(formatMeasured(3.092671, 0.000678), '3.09267 ± 0.00068');
     expect(formatMeasured(90.972, 0.3002), '90.97 ± 0.30');
+    expect(formatMeasured(32.951, 0.028, digits: 1), '32.95 ± 0.03');
     expect(formatNumber(70), '70');
     expect(formatNumber(3.0969), '3.0969');
   });

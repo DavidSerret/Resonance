@@ -23,10 +23,10 @@ String formatSigned(double value, {int decimals = 2}) {
 }
 
 // Value and uncertainty with the same decimals. The uncertainty keeps two
-// significant digits: 3.09267 ± 0.00068.
-String formatMeasured(double value, double error) {
+// significant digits by default: 3.09267 ± 0.00068.
+String formatMeasured(double value, double error, {int digits = 2}) {
   final firstDigit = (log(error) / ln10).floor(); // 0.03 -> -2
-  final decimals = max(0, 1 - firstDigit);
+  final decimals = max(0, digits - 1 - firstDigit);
   return '${value.toStringAsFixed(decimals)} ± '
       '${error.toStringAsFixed(decimals)}';
 }
